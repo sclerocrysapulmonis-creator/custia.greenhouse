@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Custia · Greenhouse Farm (preview)</title>
+<title>Custia · Greenhouse Farm (preview) · Chat EXP V3</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -198,6 +198,7 @@ body.titleOn .hud,body.titleOn .hot,body.titleOn .pad,body.titleOn .act,body.tit
 .phCon{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);padding:9px 0;text-align:left;color:inherit}
 .phCon .av,.phHead .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px;overflow:hidden;flex:none;font-weight:500}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
+.rxThreadHead{position:sticky!important;top:0!important;z-index:12!important;flex-shrink:0;min-height:48px}.rxMenu{display:grid!important;place-items:center;flex:0 0 38px!important;width:38px!important;height:38px!important;margin-left:auto!important;position:relative;z-index:13;touch-action:manipulation}.rxThreadHead .role{white-space:nowrap}
 .phHead small.role{display:block;font-size:11px;color:var(--dim);line-height:1.1}
 .msg.typing{display:flex;gap:4px;padding:10px 12px}.msg.typing i{width:6px;height:6px;border-radius:50%;background:#cfe3d6;animation:tdot 1s infinite}.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
 @keyframes tdot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
@@ -812,7 +813,7 @@ function buildHOSP(){
   /* operating room */
   g[13][16]='$';g[15][18]='{';g[15][20]='}';[21,22].forEach(x=>g[14][x]='%');g[17][16]='|';
   /* crumpled letter in the ward bin */
-  g[6][12]='¤';
+  g[4][12]='¤'; // moved upward; accessible from the open tile directly below
   [14,18].forEach(y=>{[26,29,35].forEach(x=>g[y+1][x]='ʝ');g[y][26]='j';g[y][27]='}';g[y][28]='|';g[y][29]='j';g[y][30]='}';g[y][31]='|';g[y][35]='j';g[y][36]='}'});
   return{map:g,lift:{x:19,y:1,ax:20},npcs:[]};
 }
@@ -1400,7 +1401,7 @@ let heroBend=-1,heroT=0;
 const HERO_H=66; // height of the 748 frame in world px (one tile = 32)
 var SHOT={t:-1};
 /* ===================== save slots: three for Caroline, three for Samuel ===================== */
-const SLOT_N=3,slotKey=(g,i)=>'custia-slot-'+g+'-'+i;
+const SLOT_N=3,slotKey=(g,i)=>'custia-exp-chat-slot-'+g+'-'+i;
 function slotGet(g,i){try{return JSON.parse(localStorage.getItem(slotKey(g,i)))}catch(e){return null}}
 const CHN={f:'Caroline',m:'Samuel'};
 function slotWrite(g,i,name){const d={name:(name||'').trim().slice(0,24)||(CHN[g]+' · วันที่ '+S.day),day:S.day,min:S.min,ts:Date.now(),s:S};
@@ -1770,7 +1771,7 @@ const SLOTS=['hand','hoe','can','seed_potato','seed_cabbage','seed_tomato'];
 const NAMES={hand:'มือเปล่า',hoe:'จอบพรวนดิน',can:'บัวรดน้ำ',seed_potato:'เมล็ดมันฝรั่ง',seed_cabbage:'เมล็ดกะหล่ำ',seed_tomato:'เมล็ดมะเขือเทศ'};
 
 /* ---------- state ---------- */
-const MAXE=30,MAXW=12,KEY='custia-greenhouse-v1';
+const MAXE=30,MAXW=12,KEY='custia-greenhouse-experimental-romance-v1';
 const STORM=[{n:'หิมะโปรย',t:-19,f:60,w:.4},{n:'พายุหิมะ',t:-27,f:140,w:1},{n:'พายุหิมะหนัก',t:-38,f:260,w:2}];
 function fresh(){return{zone:'farm',seen:{},day:1,min:360,coin:20,en:MAXE,wa:MAXW,storm:1,sel:1,seeds:{potato:6,cabbage:0,tomato:0},crops:{potato:0,cabbage:0,tomato:0},
   farm:{},orders:[],crate:{},px:2.5*T,py:5*T,dir:0,tx:[],chat:{},unread:{},jobs:[],jid:1,conv:{},flags:{},items:[],taken:{},notes:[],equip:null}}
@@ -2210,6 +2211,8 @@ function action0(){
   const {x,y}=target(),t=tile(x,y),it=SLOTS[S.sel],f=S.farm[fk(x,y)];
   const qa=questAction(x,y);if(qa)return qa;
   const dj=jobAt(t);if(dj)return{l:'ส่งของ',f:()=>deliver(dj)};
+  // Allow the ward letter to be searched from any adjacent walkable side.
+  if(CUR==='hosp'&&S.sel===0&&Math.hypot(S.px-12.5*T,S.py-4.5*T)<T*1.55&& (t==='¤'||t==='.'||t==='}'||t==='j'||t==='ʝ'))return zoneAction2('¤',12,4);
   const za=zoneAction(t,x,y)||zoneAction2(t,x,y);if(za)return za;
   if(CUR!='farm'&&!'sPVpFD'.includes(t))return{l:'—',f:null};
   if(t=='G'||t=='g')return{l:'คุย',f:guardDesk};
@@ -2260,7 +2263,7 @@ const JOB_C={
   bar:{n:'บาร์แสงดาว',zone:'oracle',tiles:'r',where:'บาร์ ชั้นผู้หยั่งรู้',col:'#cba24a',
     ask:(i,n)=>'แขกของท่านผู้หยั่งรู้อยากลอง'+i+'สดจากเรือนกระจก '+n+' ชิ้น ส่งที่บาร์ด้านบน',thx:'เรียบร้อย แขกพอใจมาก ค่าจ้างโอนให้แล้ว',way:'บาร์อยู่ฝั่งซ้ายของเวทีกลาง ชั้นผู้หยั่งรู้'},
   guard:{n:'ผู้คุมห้องพัสดุ',col:'#5b8f7a'},
-  jame:{n:'Jame',col:'#f2d94a',img:'data:image/jpeg;base64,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',role:'ผู้คุม Zone O'},
+  jame:{n:'James',col:'#f2d94a',img:'data:image/jpeg;base64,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',role:'ผู้คุม Zone O'},
   dennis:{n:'Dennis',col:'#6774c4',img:'data:image/jpeg;base64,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',role:'ผู้คุม'},
   scart:{n:'หมอ Scart',col:'#2f4f5f',letter:'S',role:'แพทย์ · F5 โรงพยาบาล'},
   wonder:{n:'หมอ Wonder',col:'#d97aa6',letter:'W',role:'แพทย์ · F5 โรงพยาบาล'}
@@ -2304,7 +2307,7 @@ const WALLS={
   night:{n:'กลางคืน',bg:'radial-gradient(circle at 30% 20%,rgba(255,255,230,.8) 0 1px,transparent 1.5px) 0 0/47px 47px,radial-gradient(circle at 80% 70%,rgba(255,255,230,.6) 0 1px,transparent 1.5px) 0 0/31px 31px,linear-gradient(180deg,#0b1430,#1b2450 60%,#2e2a55)'},
   dusk:{n:'ฟ้าสาง',bg:'linear-gradient(180deg,#2c3e6b,#7a5a8c 45%,#d98b6a 80%,#f2c38a)'},
   sprout:{n:'ต้นอ่อน',bg:'radial-gradient(ellipse at 50% 115%,#6fae4f 0 30%,transparent 31%),linear-gradient(180deg,#bfe3c8,#7fbf8f 70%,#4f8a5c)'},
-  duck:{n:'Jame',bg:'linear-gradient(rgba(25,22,5,.5),rgba(25,22,5,.72)),url(JAME) center/64px repeat,#f2d94a'},
+  duck:{n:'James',bg:'linear-gradient(rgba(25,22,5,.5),rgba(25,22,5,.72)),url(JAME) center/64px repeat,#f2d94a'},
   cat:{n:'Dennis',bg:'linear-gradient(rgba(10,10,25,.45),rgba(10,10,25,.7)),url(DENNIS) center/64px repeat,#6774c4'}
 };
 function wallBg(k){const w=WALLS[k]||WALLS.forest;return w.bg.replace('JAME',JOB_C.jame.img).replace('DENNIS',JOB_C.dennis.img)}
@@ -2485,7 +2488,86 @@ function mapWalk(on){if(on){if(PH_OPEN)phoneToggle(false);miniShow(true)}else{mi
   $('mmX').onclick=()=>miniShow(false);$('mmOpen').onclick=()=>mapWalk(false)})();
 function phGo(a,c){PH_APP=a;PH_CHAT=c||null;PH_VNMIN=false;PH_SURE=false;SND.play('tap');phRender();$('phBody').scrollTop=a=='thread'?1e6:0}
 function phHead(B,t,back){const h=el('div','phHead');const b=el('button','phBack','‹');b.onclick=()=>phGo(back||'home');h.append(b,el('span',null,t));B.append(h)}
-function phRender(){const B=$('phBody');B.innerHTML='';{const o=$('phVN');if(o)o.remove()}applyWall();$('phTime').textContent=hhmm(S.min);phBadge();
+/* EXPERIMENTAL relationship app */
+const RX={scart:['Dr. Scart','Trust','f','ขอบใจ… แต่อย่าทำเป็นสงสารฉันล่ะ'],garret:['Garret','Affection','m','ขอบคุณที่นึกถึงฉันนะ'],jame:['James','Friendship','mf','วันนี้เป็ดของผมสบายดี!'],dennis:['Dennis','Respect','mf','ขอบคุณที่ช่วยงานนะ'],sillia:['Sillia','Closeness','mf','ดีใจที่ได้คุยกันนะ'],wonder:['Wonder','Dependability','mf','อย่าลืมดูแลตัวเองด้วยนะ'],strawberry:['Mr. Strawberry','Enjoyment','mf','ฮ่าๆ วันนี้มีเรื่องสนุกอะไรมาเล่าไหม?'],sanguis:['Sanguis','Interest','','น่าสนใจดีนี่'],cistra:['Cistra','Reliability','','…ขอบคุณที่รักษาคำพูด']};
+function rxAllowed(id,g){return !!RX[id]&&!!g&&RX[id][2].includes(g)&&RX[id][2]!==''}
+function rxState(id){const g=S.gender==='f'?'f':'m';S.rx=S.rx||{};S.rx[g]=S.rx[g]||{};return S.rx[g][id]||(S.rx[g][id]={base:0,rom:0,day:0,used:[],bond:'',reply:''})}
+const RX_TIME={scart:[8,20],garret:[9,19],jame:[6,18],dennis:[20,6],sillia:[8,22],wonder:[8,21],strawberry:[9,20],sanguis:[18,24],cistra:[8,18]};
+const RX_LINES={
+scart:[['มีอะไร? ฉันทำงานอยู่','อือ วันนี้เป็นยังไงบ้าง'],['ไม่ต้องมาห่วงฉัน ดูแลตัวเองเถอะ','…ขอบใจนะ อย่าบอกใครล่ะ'],['พูดอะไรของเธอเนี่ย','…เธอนี่จริงๆ เลย'], 'ถ้าเธอจริงจัง… ฉันจะลองดู'],
+garret:[['วันนี้งานสวนเป็นยังไงบ้าง?','มาเล่าเรื่องวันนี้ให้ฟังสิ'],['ขอบคุณนะ วันนี้เหนื่อยนิดหน่อย','ดีใจที่คุณนึกถึงฉัน'],['แหม พูดแบบนี้กับทุกคนหรือเปล่า?','คุณทำให้ฉันยิ้มอีกแล้วนะ'],'ฉันอยากลองรู้จักคุณให้มากกว่านี้'],
+jame:[['วันนี้เป็ดของผมสบายดีขอรับ!','ผมมีเรื่องเป็ดจะเล่าให้ฟัง!'],['ขอบคุณขอรับ! คุณก็พักด้วยนะ','ดีใจจังที่คุณเป็นห่วงผม'],['เอ๊ะ หมายถึงผมเหรอขอรับ?','ผมเขินนะขอรับ!'],'ผมดีใจมากเลยขอรับ!'],
+dennis:[['ว่า','อือ วันนี้เป็นไง'],['ไม่เป็นไร ไปพักเถอะ','…ขอบใจ'],['…จริงดิ','พูดแบบนั้นแล้วจะให้ตอบยังไง'],'อือ ลองดูก็ได้'],
+sillia:[['วันนี้เป็นยังไงบ้าง?','ดีใจที่ได้คุยกันอีกนะ'],['ขอบคุณที่ถามนะ','คุยกับคุณแล้วสบายใจขึ้นเยอะเลย'],['พูดแบบนี้ฉันเขินนะ','คุณน่ารักจัง'],'ฉันก็รู้สึกดีเวลาที่เราอยู่ด้วยกัน'],
+wonder:[['สวัสดีค่ะ วันนี้สบายดีไหมคะ?','วันนี้มีเรื่องอะไรอยากเล่าไหมคะ?'],['ขอบคุณค่ะ คุณเองก็อย่าลืมพักนะคะ','ดีใจที่คุณนึกถึงฉันค่ะ'],['น่ารักจังเลยค่ะ','คุณเป็นคนพิเศษสำหรับฉันนะคะ'],'เราเป็นคนสำคัญของกันและกันได้ค่ะ ไม่จำเป็นต้องเรียกว่าแฟน'],
+strawberry:[['ฮ่าๆ! วันนี้มีเรื่องสนุกไหม?','เอาล่ะ! วันนี้ไม่มีการบ้านก็ได้!'],['โอ้โห! เป็นห่วงครูด้วยเหรอ!','ให้คะแนนความใจดีเต็มสิบเลย!'],['โอ๊ะ! นี่กำลังจีบครูอยู่หรือเปล่า?','ฮ่าๆ ทำครูเขินได้ด้วยนะ!'],'งั้นเรามาสร้างเรื่องสนุกด้วยกันอีกเยอะๆ เลย!'],
+sanguis:[['มีธุระอะไร?','น่าสนใจ… ว่าต่อสิ'],['คิดว่าจะได้อะไรจากการทำแบบนั้น?','หึ กล้าดีนี่'],[],''],
+cistra:[['…วันนี้ปลูกอะไรเหรอ','เล่าเรื่องข้างนอกให้ฟังหน่อย'],['…ขอบคุณ','จำที่สัญญาไว้ด้วยนะ'],[],'']};
+const RX_MORE={
+scart:[['ถามอยู่นั่น… ว่ามา','กินข้าวหรือยัง อย่าให้ต้องหามขึ้นลิฟต์อีก','วันนี้คนไข้เยอะ หงุดหงิดชะมัด'],['ฉันเป็นหมอ ไม่ต้องสอน','…ไว้ว่างจะพัก','เธอนั่นแหละ แผลน่ะระวังด้วย'],['ว่างมากหรือไง','…หยุดพูดแล้วไปทำงานไป','เฮอะ… ก็ไม่ได้รำคาญหรอก']],
+garret:[['วันนี้มีต้นไหนโตขึ้นบ้าง?','เล่ามาสิ ฉันฟังอยู่','พักมือแล้วคุยกันหน่อยก็ดีนะ'],['คุณก็อย่าลืมดื่มน้ำล่ะ','ได้ยินแบบนี้ค่อยหายเหนื่อย','ขอบคุณที่ใส่ใจนะ'],['พูดแบบนี้ฉันไปต่อไม่ถูกเลย','งั้นคุยกับฉันนานกว่านี้สิ','ฉันก็รอข้อความคุณอยู่นะ']],
+jame:[['วันนี้เป็ดตัวใหม่ได้หมวกแล้วขอรับ!','คุณคิดว่าเป็ดเหมาะกับหมวกสีอะไรขอรับ?','มีอะไรอยากรู้เรื่องที่นี่ไหมขอรับ?'],['คุณใจดีจังขอรับ!','ผมจะพักพร้อมเป็ดเลยขอรับ','แล้วคุณกินข้าวหรือยังขอรับ?'],['หน้าผมร้อนไปหมดแล้วขอรับ!','ผมยกเป็ดตัวโปรดให้ดูคนเดียวเลยนะขอรับ','พูดอีกทีได้ไหมขอรับ?']],
+dennis:[['…ง่วง','แมวชื่อเวรนอนทับแฟ้มอีกแล้ว','ตีสามต้องเดินตรวจ… อย่าเพิ่งนอนดึกล่ะ'],['อือ…','จะงีบสักห้านาที','ยังไม่หลับ อ่านอยู่'],['…ตื่นเลย','ส่งมาตอนง่วง เดี๋ยวก็คิดว่าฝัน','อือ… พิมพ์มาอีกก็ได้']],
+sillia:[['มีเรื่องอะไรอยากเล่าไหม?','ฉันกำลังคิดถึงอยู่พอดีเลย','วันนี้เหนื่อยหรือเปล่า?'],['คุณก็พักบ้างนะ','อบอุ่นใจจัง','ไว้เรามาพักด้วยกันนะ'],['ฉันไปไม่เป็นเลย','อยากได้ยินอีกจัง','วันนี้ฉันคงยิ้มทั้งวัน']],
+wonder:[['เอ่อ… ไม่รบกวนใช่ไหมคะ','เมื่อกี้เจอผู้คุมใส่หน้ากาก ใจหายเลยค่ะ','ฉันเขียนจดหมายอยู่ แต่ยังไม่กล้าส่งค่ะ'],['ขอโทษที่ทำให้ห่วงนะคะ','ได้ยินแล้วมีแรงขึ้นเลยค่ะ','ถ้าไม่สบายบอกฉันได้นะคะ'],['เอ๊ะ… ฉันควรตอบยังไงดีคะ','ฉันจะเก็บข้อความนี้ไว้นะคะ','คุยกับคุณแล้วหายกลัวเลยค่ะ']],
+strawberry:[['ควิซด่วน! วันนี้ยิ้มแล้วกี่ครั้ง?','ครูมีมุกใหม่ อยากฟังไหม!','เล่ามาเลย ครูให้คะแนนพิเศษ!'],['นักเรียนดีเด่นประจำวัน!','ได้ๆ ครูจะพัก… ห้านาที!','ดูแลตัวเองเป็นการบ้านของเธอด้วยนะ!'],['ข้อสอบนี้ครูตอบไม่ถูกเลย!','โอ๊ย ใจครู!','ให้คะแนนความกล้าไปเลย!']],
+sanguis:[['ซุปวันนี้อย่างกับน้ำล้างจาน','ขนมปังนั่นแข็งยังกับก้อนหิน','มีอะไรอร่อยกว่าอาหารคุกมาเล่าไหม'],['ห่วงเรื่องอาหารฉันก่อนเถอะ','หึ พูดดีนี่','ต้องการอะไรแลกล่ะ'],[]],
+cistra:[['…วันนี้ไปมาหลายชั้นเลย','ข้างนอกมีดอกไม้แบบไหนบ้าง','ต้นไม้โตหรือยัง'],['…อืม จะระวัง','สัญญาแล้วนะ','คุณก็กินข้าวด้วยนะ'],[]]};
+for(const id of Object.keys(RX))if(!JOB_C[id])JOB_C[id]={n:RX[id][0],col:'#708d82',letter:RX[id][0][0],role:'NPC · EXP'};
+function rxOnline(id){const [a,b]=RX_TIME[id],h=(S.min%1440)/60;return a<b?h>=a&&h<b:h>=a||h<b}
+function rxHours(id){return RX_TIME[id].map(h=>String(h%24).padStart(2,'0')+':00').join(' – ')}
+const RX_Q=['กินข้าวหรือยัง?','เมื่อคืนหลับดีไหม?','ตอนนี้ทำอะไรอยู่?','เวลาว่างชอบทำอะไร?','พายุหิมะแบบนี้เป็นยังไงบ้าง?','มีเรื่องอะไรกวนใจไหม?'];
+const RX_A={
+scart:['กาแฟนับเป็นข้าวไหมล่ะ','หลับ? ถามอะไรที่มันตอบง่ายกว่านี้หน่อย','เขียนบันทึกคนไข้ อย่าเพิ่งกวน','ว่างเหรอ ไม่รู้จักคำนั้น','หนาวแบบนี้คนป่วยเยอะ ใส่เสื้อหนาๆ ด้วย','…มี แต่ยังไม่อยากพูด'],
+garret:['กำลังจะกินเลย คุณล่ะ?','หลับสบายดีนะ ขอบคุณที่ถาม','กำลังพักอยู่ เลยได้คุยกับคุณพอดี','ชอบอยู่เงียบๆ ดูอะไรเขียวๆ','หนาวจัง ในเรือนกระจกอุ่นไหม?','มีนิดหน่อย แต่คุยกับคุณแล้วดีขึ้น'],
+jame:['กินแล้วขอรับ! แอบแบ่งขนมปังไว้ด้วย','ฝันว่าเป็ดยางเดินได้ขอรับ!','กำลังเลือกหมวกให้เป็ดขอรับ','สะสมเป็ดยางขอรับ ตั้งไว้ที่โต๊ะเวร','เป็ดผมคงอยากได้ผ้าพันคอขอรับ','มีเป็ดตัวหนึ่งหมวกหายขอรับ…'],
+dennis:['กินแล้ว… มั้ง','ไม่พอ ไม่เคยพอ','นั่งป้อมยาม ตาจะปิด','นอน','หนาว ยิ่งง่วง','แมวแย่งเก้าอี้'],
+sillia:['ยังเลย ไว้กินด้วยกันไหม?','หลับดีนะ คุณล่ะ?','กำลังนั่งคิดอะไรเพลินๆ','ชอบคุยเรื่องเล็กๆ ในแต่ละวัน','หนาวแบบนี้อยากดื่มอะไรอุ่นๆ','มีบ้าง ขอบคุณที่สังเกตนะ'],
+wonder:['ยังเลยค่ะ มัวแต่ดูคนไข้','นอนไม่ค่อยหลับค่ะ ยังไม่ชินที่ใหม่','จัดยาอยู่ค่ะ','ชอบเขียนจดหมายค่ะ แต่บางทีก็ขยำทิ้ง','อย่าลืมใส่เสื้อหนาๆ นะคะ','หน้ากากของผู้คุม… ยังน่ากลัวอยู่ค่ะ'],
+strawberry:['ครูกินของหวานก่อนข้าว ห้ามเลียนแบบ!','หลับสนิท ฝันว่าตรวจข้อสอบเสร็จ!','คิดการบ้านสนุกๆ อยู่!','คิดมุกใหม่น่ะสิ!','หิมะตก! ได้เวลาวิชาปั้นตุ๊กตาหิมะ!','กวนใจที่สุดคือการบ้านหาย!'],
+sanguis:['ถ้าเรียกซุปนั่นว่าข้าวน่ะนะ','เตียงคุกจะให้หลับดีแค่ไหนกัน','คิดว่าจะหาอะไรอร่อยกินได้ยังไง','สังเกตคน','หนาวกว่าซุปก็คงไม่มีแล้ว','อาหารที่นี่ไง'],
+cistra:['…กินขนมปังแล้ว','ฝันเห็นข้างนอก','เดินดูชั้นต่างๆ','ฟังเรื่องข้างนอก','หิมะ… จับแล้วเป็นยังไงเหรอ','…ไม่อยากให้ใครผิดสัญญา']};
+function rxLine(r,id,k,v){const pool=[RX_LINES[id][k][v>=40?1:0],...RX_MORE[id][k]];r.n=r.n||[0,0,0];return pool[r.n[k]++%pool.length]}
+function rxAct(id,a,t){const r=rxState(id),ok=rxAllowed(id,S.gender);if(!rxOnline(id)||TYPING)return;if(r.day!==S.day){r.day=S.day;r.used=[]}const done=r.used.includes(a);if((done&&(a==='ask'||a==='friend'))||(['flirt','ask'].includes(a)&&!ok)||a==='flirt'&&r.base<20||a==='ask'&&(r.base<60||r.rom<50||r.bond==='romance'))return;if(!done)r.used.push(a);const l=RX_LINES[id];if(a==='talk'||a==='care'){if(!done)r.base=Math.min(100,r.base+(a==='talk'?5:8));r.reply=rxLine(r,id,a==='talk'?0:1,r.base)}else if(a==='flirt'){if(!done)r.rom=Math.min(100,r.rom+10);r.reply=rxLine(r,id,2,r.rom)}else if(a==='ask'){if(r.base>=80&&r.rom>=70){r.bond='romance';r.reply=l[3]}else r.reply='ตอนนี้ยังไม่พร้อม ขอให้เราค่อย ๆ รู้จักกันก่อนนะ'}else if(a==='friend'){r.bond='friend';r.rom=0;r.reply=id==='cistra'?'…อืม สัญญานะ':id==='sanguis'?'อย่าเข้าใจผิดไปล่ะ':'เราค่อยๆ รู้จักกันแบบนี้ก็ได้'}const q=RX_Q.indexOf(t);if(q>=0){r.reply=RX_A[id][q];r.tn=(r.tn||0)+1}msg(id,'me',t);const reply=r.reply,owner=S;TYPING=id;save();phRender();setTimeout(()=>{if(S!==owner)return;TYPING=null;msg(id,'them',reply);if(PH_APP==='thread'&&PH_CHAT===id)S.unread[id]=0;save();SND.play('notify');phRender();if(PH_APP==='thread'&&PH_CHAT===id)$('phBody').scrollTop=1e6},850)}
+const JM=[
+['อรุณสวัสดิ์ขอรับ!!/ตื่นแล้วหรือยังขอรับ/วันนี้ผมตื่นก่อนนาฬิกาปลุกอีกแน่ะ/ตอนแรกว่าจะนอนต่อ แต่ไหน ๆ ก็ตื่นแล้ว/เลยลุกมาหาอะไรทำ/คุณมีงานเยอะไหมวันนี้?',[
+['นิดหน่อย','มีงานต้องทำอีกเยอะ','สู้ ๆ นะขอรับ!!/อย่าลืมหาอะไรกินด้วยนะ/ทำงานตอนท้องว่างไม่สนุกเลย'],
+['เพิ่งตื่น','ยังไม่หายง่วงเลย','อ๊ะ ผมปลุกคุณหรือเปล่าขอรับ?!/ขอโทษขอรับ!!/ไม่ต้องรีบตอบผมนะ'],
+['แล้วคุณล่ะ?','วันนี้คุณมีงานอะไร?','งานผู้คุมตามปกติขอรับ!/ผมว่าจะหาเวลาไปดูเป็ดด้วย/หวังว่าจะมีเวลาพอนะขอรับ']]],
+['คุณ!!!!/ดูนี่สิขอรับ/[รูปเป็ด]/ตอนแรกมันไม่ยอมมองกล้องเลย/ผมรออยู่ตั้งนาน/พอจะเก็บโทรศัพท์มันดันหันมาพอดี/น่ารักไหมขอรับ!!!!! 🦆❤️',[
+['น่ารักดี','น่ารักจัง','ใช่ไหมขอรับ!!!!!/ผมยังมีอีกหลายรูปเลย/อยากดูอีกไหมขอรับ?'],
+['คุณถ่ายไปกี่รูปแล้ว?','นี่ถ่ายมาทั้งวันเลยหรือไง?','เอ๊ะ/เดี๋ยวผมนับก่อนนะขอรับ/…/อ่า เยอะกว่าที่คิดขอรับ'],
+['ไว้ดูทีหลังนะ','ตอนนี้ฉันทำงานอยู่','อ้อ! ได้เลยขอรับ/ไว้ว่างแล้วค่อยดูก็ได้']]],
+['วันนี้อะไร ๆ ก็ไม่ค่อยเป็นใจเลยขอรับ/แต่ก็ยังดีนะ/อย่างน้อยงานก็เสร็จแล้ว/ผมว่าจะกลับไปพักสักหน่อย/คุณล่ะ วันนี้เป็นยังไงบ้างขอรับ?',[
+['ก็ปกติ','เหนื่อยนิดหน่อย','งั้นวันนี้เราพักกันเถอะขอรับ/พรุ่งนี้ค่อยเริ่มใหม่ก็ได้!'],
+['เกิดอะไรขึ้น?','มีเรื่องอะไรหรือเปล่า?','หลายเรื่องเลยขอรับ/แต่ตอนนี้ไม่เป็นไรแล้ว/ขอบคุณที่ถามนะขอรับ ❤️'],
+['พักเถอะ','อย่าฝืนตัวเองนักล่ะ','ขอรับ!/คุณก็เหมือนกันนะ']]],
+['จริงสิ/คุณได้คุยกับเดนนิสบ้างหรือยังขอรับ/ผมรู้จักเขาตั้งแต่ก่อนมาที่นี่แล้ว/เราสนิทกันมากเลย/ตอนที่ได้รับเลือกมาทำงานที่นี่ ผมก็ตามเขามาด้วย/คุณคิดว่าเขาเป็นยังไงบ้างขอรับ?',[
+['น่าสนใจดี','ยังรู้จักไม่มาก','อ้อ!!/งั้นไว้คุยกับเขาอีกนะขอรับ'],
+['คุณสองคนรู้จักกันได้ยังไง?','เป็นเพื่อนกันมานานแล้วเหรอ?','รู้จักกันตั้งแต่ก่อนมาที่นี่ขอรับ']]],
+['ผมอยากถามอะไรหน่อยขอรับ/ทำฟาร์มยากไหม/ผมอยากเลี้ยงสัตว์ในฟาร์มของตัวเองสักวัน/อยู่ในชนบท/ไม่ต้องเป็นฟาร์มใหญ่มากก็ได้/แค่มีที่ให้สัตว์อยู่สบาย ๆ/ผมว่าคงมีความสุขมากเลยขอรับ',[
+['ลองมาช่วยดูสิ','มาลองทำงานที่ฟาร์มไหม?','ได้จริง ๆ เหรอขอรับ!!!!!/ผมอยากลองมากเลย/บอกผมได้เลยนะว่าต้องเตรียมอะไรบ้าง ❤️'],
+['ไม่ง่ายหรอก','ต้องรับผิดชอบเยอะนะ','ขอรับ!/ผมก็คิดแบบนั้นเหมือนกัน/แต่ผมอยากเรียนรู้จริง ๆ นะขอรับ'],
+['ขอให้ทำได้','ฉันหวังว่าคุณจะได้ใช้ชีวิตแบบนั้น','ขอบคุณนะขอรับ…/ดีใจจังที่ได้ยินแบบนั้น ❤️']]],
+['กลัวสิขอรับ…/ผมเคยได้ยินเรื่องเล่าเกี่ยวกับที่นี่ก่อนมา/แต่ผมไม่อยากเข้าไปยุ่งกับเรื่องที่อาจทำให้ตัวเองตกอยู่ในอันตราย/ผมทำงานของผมก็พอขอรับ/คุณเองก็ระวังตัวด้วยนะ',[
+['เข้าใจแล้ว','ระวังตัวไว้ก็ดี','ขอรับ/ขอบคุณนะ'],
+['ไม่อยากรู้ความจริงเหรอ?','ไม่เคยคิดจะหาคำตอบบ้างหรือ?','อยากรู้ก็ส่วนอยากรู้ขอรับ/แต่ผมไม่อยากเสี่ยงขนาดนั้น…/เปลี่ยนเรื่องกันเถอะนะขอรับ']],['ที่นี่น่ากลัวสำหรับคุณไหม?','คุณไม่กลัวระบบของที่นี่เหรอ?']],
+['วันนี้สนุกมากเลยขอรับ!!/ผมไม่ได้รู้สึกสบายใจแบบนี้บ่อย ๆ/ไว้เราทำอะไรด้วยกันอีกนะขอรับ',[
+['ผมชอบอยู่กับคุณ','ฉันก็ชอบเวลาที่อยู่กับคุณนะ','?…/กับผมเหรอขอรับ/อ๊ะ/ผมก็ชอบอยู่กับคุณเหมือนกันนะขอรับ/ทำไมอยู่ ๆ ผมถึงรู้สึกแปลก ๆ จัง',1],
+['ได้สิ เพื่อน','แน่นอน เราเป็นเพื่อนกันนี่','ขอรับ!!!!!/ไว้ผมชวนอีกนะ ❤️']]],
+['คุณว่างไหมขอรับ/ผมอยากเจอคุณ/ไม่ต้องทำอะไรเป็นพิเศษก็ได้/ผมแค่อยากอยู่ด้วย/ถ้าคุณทำงานอยู่ ผมนั่งรอได้นะขอรับ/หรือให้ผมช่วยอะไรไหม?',[
+['มาสิ คิดถึงเหมือนกัน','เข้ามาสิ ฉันก็อยากเจอคุณ','จริงเหรอขอรับ!!!!! ❤️/ผมจะไปหาเดี๋ยวนี้เลย/ดีใจจัง'],
+['วันนี้ไม่ว่าง','วันนี้ฉันต้องทำงานให้เสร็จก่อน','อ้อ ได้เลยขอรับ/งั้นไว้วันอื่นก็ได้/อย่าลืมพักด้วยนะ ❤️']]]];
+function jmSay(lines){const owner=S;TYPING='jame';save();phRender();let i=0;(function next(){setTimeout(()=>{if(S!==owner)return;msg('jame','them',lines[i++]);if(PH_APP==='thread'&&PH_CHAT==='jame')S.unread.jame=0;if(i>=lines.length)TYPING=null;save();phRender();if(PH_APP==='thread'&&PH_CHAT==='jame')$('phBody').scrollTop=1e6;if(i<lines.length)next()},700)})()}
+function jmChoices(choices){const r=rxState('jame'),g=S.gender==='f'?1:0;
+if(r.sc!=null){const sc=JM[r.sc];choices.length=0;sc[1].forEach(o=>choices.push({t:o[g],f:()=>{if(TYPING||!rxOnline('jame'))return;r.sc=null;if(o[3]){if(r.day!==S.day){r.day=S.day;r.used=[]}if(!r.used.includes('flirt')){r.used.push('flirt');r.rom=Math.min(100,r.rom+10)}}msg('jame','me',o[g]);jmSay(o[2].split('/'))}}));return true}
+const open=JM.map((x,i)=>i).filter(i=>i<6||(i===6&&r.base>=20)||(i===7&&r.bond==='romance'));const i=open[(r.jn||0)%open.length],q=JM[i][2];
+choices.push({t:q?q[g]:'ว่าไง James',f:()=>{if(TYPING||!rxOnline('jame'))return;r.jn=(r.jn||0)+1;r.sc=i;if(q)msg('jame','me',q[g]);jmSay(JM[i][0].split('/'))}});return false}
+function rxChoices(id,choices){if(!RX[id]||!rxOnline(id)||TYPING)return;const r=rxState(id),used=r.day===S.day?r.used:[];if(id==='jame'&&jmChoices(choices))return;function add(a,t,ok=true){if(ok&&(a!=='ask'&&a!=='friend'||!used.includes(a)))choices.push({t,f:()=>rxAct(id,a,t)})}add('talk','วันนี้เป็นยังไงบ้าง?');for(let i=0;i<2;i++)add('talk',RX_Q[((r.tn||0)+i)%RX_Q.length]);add('care',id==='cistra'?'ถ้ารับปากแล้วจะทำให้ได้นะ':'อย่าลืมดูแลตัวเองนะ');if(rxAllowed(id,S.gender)){add('flirt','คุยกับคุณแล้วรู้สึกดีจัง',r.base>=20);add('ask','อยากเป็นคนสำคัญของคุณ',r.base>=60&&r.rom>=50&&r.bond!=='romance');add('friend','อยากรักษามิตรภาพของเราไว้',r.bond!=='friend')}}
+function rxProfile(B,id){phHead(B,'Profile · EXP V3');B.querySelector('.phBack').onclick=()=>phGo('thread',id);const r=rxState(id),v=RX[id],ok=rxAllowed(id,S.gender);const p=el('div','phNote');p.style.cssText='padding:16px;line-height:1.6';const role={scart:'แพทย์ · F5 โรงพยาบาล',wonder:'แพทย์ · F5 โรงพยาบาล',jame:'ผู้คุม โซน O',dennis:'ผู้คุมเวรดึก',strawberry:'ครู',sanguis:'นักโทษหมายเลข 111',cistra:'นักโทษพิเศษ'}[id]||JOB_C[id].role;p.append(avEl(id,72),el('h3',null,v[0]),el('p',null,'บทบาท: '+role),el('p',null,(rxOnline(id)?'● ออนไลน์':'○ ออฟไลน์')+' · '+rxHours(id)));function meter(t,n,col){p.append(el('div',null,t+' '+n+'/100'));const bg=el('div');bg.style.cssText='height:8px;background:#ddd;border-radius:8px;overflow:hidden;margin:4px 0 12px';const fg=el('div');fg.style.cssText='height:100%;width:'+n+'%;background:'+col;bg.append(fg);p.append(bg)}meter(v[1],r.base,'#599b79');if(ok)meter('Romantic Interest',r.rom,'#ce7894');p.append(el('p',null,'สถานะ: '+(r.bond==='romance'&&ok?(id==='wonder'?'Romantic Friendship':'Romantic bond'):r.bond==='friend'?'Friendship':r.base===100?'Unique Bond':r.base>=80?'Special':r.base>=60?'Close':r.base>=40?'Familiar':r.base>=20?'Acquaintance':'Stranger')));p.append(el('small',null,'เวลาออนไลน์และบทสนทนาเป็นข้อมูลทดลอง'));B.append(p)}
+
+function phRender(){const B=$('phBody');B.innerHTML='';{const o=$('phVN');if(o)o.remove()}if(!(PH_APP=='thread'&&PH_CHAT=='scart')){const p=$('phComp');if(p)p.remove()}applyWall();$('phTime').textContent=hhmm(S.min);phBadge();
+  if(PH_APP=='rxprofile'){const p=$('phComp');if(p)p.remove();rxProfile(B,PH_CHAT);return}
   if(PH_APP=='home'){
     const top=el('div','phClock');top.append(el('b',null,hhmm(S.min)),el('small',null,'วันที่ '+S.day+' · '+STORM[S.storm].n+' '+STORM[S.storm].t+'°C'));B.append(top);
     const g=el('div','apps');
@@ -2500,13 +2582,13 @@ function phRender(){const B=$('phBody');B.innerHTML='';{const o=$('phVN');if(o)o
      ['ปลูกผัก','เลือกจอบ พรวนดินในกระบะ → เลือกเมล็ด ปลูก → เลือกบัว รดน้ำทุกวัน'],['น้ำ','บัวหมดแล้วเติมที่อ่างหรือฝักบัวในห้องน้ำ'],['ข้ามวัน','นอนที่เตียง ผักที่รดน้ำแล้วจะโตขึ้นหนึ่งวัน'],
      ['แมพเล็ก','เปิดแอป Map แล้วปัดขวา (หรือกด M) เพื่อเดินไปดูแมพไป · ปัดซ้ายที่แมพเพื่อกลับมือถือ'],['ขายผัก','ห้องผู้คุม — ได้เครดิตทันที'],['สั่งเมล็ด','แอป Order หรือเครื่องสั่งของ ของมาถึงชั้นรับพัสดุพรุ่งนี้เช้า'],['กระเป๋า','I หรือปุ่มกระเป๋าข้างเมนู · จุได้ '+CAP+' ช่อง ผักช่องละ '+CROP_STACK+' เมล็ดช่องละ '+SEED_STACK],['Notes','โน้ตที่เจอตามจุดต่างๆ เก็บไว้ในแท็บ Notes ของกระเป๋า เปิดอ่านซ้ำได้'],['เวลา','สำรวจได้ถึง 06:00 เช้าวันถัดไป ถ้าไม่ได้นอนจะเหลือแรงครึ่งเดียว'],['ส่งของ','แอป Delivery job — รับงาน แล้วเอาผักขึ้นลิฟต์ไปส่งที่ชั้นนั้น ได้ค่าจ้างมากกว่าขายเอง']]
      .forEach(([a,b])=>{const r=el('div','phRow');r.append(el('b',null,a),el('span',null,b));B.append(r)})}
-  else if(PH_APP=='chat'){phHead(B,'Chat');
-    const ids=Object.keys(S.chat||{}).filter(c=>JOB_C[c]).sort((a,b)=>{const la=S.chat[a][S.chat[a].length-1],lb=S.chat[b][S.chat[b].length-1];return (lb.d*1440+lb.m)-(la.d*1440+la.m)});
-    if(!ids.includes('scart'))ids.push('scart');
+  else if(PH_APP=='chat'){phHead(B,'Chat · EXP V3');
+    const ids=Object.keys(S.chat||{}).filter(c=>JOB_C[c]&&S.chat[c].length).sort((a,b)=>{const la=S.chat[a][S.chat[a].length-1],lb=S.chat[b][S.chat[b].length-1];return (lb.d*1440+lb.m)-(la.d*1440+la.m)});
+    for(const id of Object.keys(RX))if(!ids.includes(id))ids.push(id);
     ids.forEach(c=>{const C=JOB_C[c],L=(S.chat[c]||[])[(S.chat[c]||[]).length-1],r=el('button','phCon');const av=avEl(c);
       const tx=el('div');tx.append(el('b',null,C.n),el('small',null,TYPING==c?'กำลังพิมพ์…':L?(L.f=='me'?'คุณ: ':'')+TR(L.t):(C.role?C.role+' · ':'')+'ยังไม่มีข้อความ'));r.append(av,tx);const n=(S.unread||{})[c];if(n)r.append(el('i','bd',n));r.onclick=()=>phGo('thread',c);B.append(r)})}
-  else if(PH_APP=='thread'){const c=PH_CHAT,C=JOB_C[c];phHead(B,C.n,'chat');{const h=B.querySelector('.phHead');h.insertBefore(avEl(c,30),h.lastChild);if(C.role)h.lastChild.append(el('small','role',C.role))}S.unread=S.unread||{};S.unread[c]=0;phBadge();save();
-    if(!(S.chat[c]||[]).length&&TYPING!=c)B.append(el('p','phEmpty','ยังไม่มีข้อความ'));
+  else if(PH_APP=='thread'){const c=PH_CHAT,C=JOB_C[c];phHead(B,C.n,'chat');{const h=B.querySelector('.phHead');h.insertBefore(avEl(c,30),h.lastChild);if(C.role)h.lastChild.append(el('small','role',C.role));if(RX[c]){const label=h.lastChild;label.style.cssText='flex:1;min-width:0';label.append(el('small','role',rxOnline(c)?'● ออนไลน์':'○ ออฟไลน์'));const menu=el('button','phBack rxMenu','☰');menu.type='button';menu.setAttribute('aria-label','Profile');menu.title='โปรไฟล์ NPC';menu.onclick=(e)=>{e.stopPropagation();phGo('rxprofile',c)};h.append(menu);h.classList.add('rxThreadHead')}}S.unread=S.unread||{};S.unread[c]=0;phBadge();save();
+    S.chat=S.chat||{};S.chat[c]=S.chat[c]||[];if(!(S.chat[c]||[]).length&&TYPING!=c)B.append(el('p','phEmpty','ยังไม่มีข้อความ'));
     let lastD=0;(S.chat[c]||[]).forEach(m=>{if(m.d!=lastD){B.append(el('div','phDay','วันที่ '+m.d));lastD=m.d}const b=el('div','msg '+m.f);richMsg(b,(window.TRMAP&&window.TRMAP[m.t])||m.t);b.append(el('small',null,hhmm(m.m)));B.append(b)});
     const cv=S.conv&&S.conv[c],lastM=(S.chat[c]||[])[(S.chat[c]||[]).length-1];
     if(TYPING==c){const t=el('div','msg them typing');t.innerHTML='<i></i><i></i><i></i>';B.append(t)}
@@ -2518,7 +2600,7 @@ function phRender(){const B=$('phBody');B.innerHTML='';{const o=$('phVN');if(o)o
     if(TYPING!=c&&!(cv&&cv.wait)){
       (S.jobs||[]).filter(j=>j.c==c&&j.st=='open').forEach(j=>choices.push({t:'รับงาน '+CROPS[j.k].n+' ×'+j.n+' (+'+j.pay+')',f:()=>{acceptJob(j);phRender()}}));
       (S.jobs||[]).filter(j=>j.c==c&&j.st=='active').forEach(j=>choices.push({t:'ต้องเอาไปส่งที่ไหนนะ?',f:()=>{msg(c,'me','ต้องเอาไปส่งที่ไหนนะ?');TYPING=c;phRender();setTimeout(()=>{TYPING=null;msg(c,'them',C.way);S.unread[c]=0;SND.play('notify');phRender()},900)}}))}
-    if(c=='scart'){const p=$('phVN');if(p)p.remove();scartCompose(document.querySelector('#phone .phScr'),choices)}else{const p=$('phComp');if(p)p.remove();phVN(c,choices)}}
+    if(RX[c]&&!(cv&&cv.wait)&&TYPING!=c)rxChoices(c,choices);if(RX[c]&&!rxOnline(c))B.append(el('div','phNote','ออฟไลน์ · ออนไลน์ '+rxHours(c)));if(c=='scart'){const p=$('phVN');if(p)p.remove();scartCompose(document.querySelector('#phone .phScr'),choices)}else{const p=$('phComp');if(p)p.remove();phVN(c,choices)}}
   else if(PH_APP=='order'){phHead(B,'Order');B.append(el('p','phSub','เครดิต '+S.coin+' · ส่งถึงชั้นรับพัสดุพรุ่งนี้เช้า'));
     for(const k in CROPS){const C=CROPS[k],r=el('div','it');r.append(iconCanvas('seed_'+k));const d=el('div',null,'เมล็ด'+C.n);d.append(el('small',null,'โต '+C.days+' วัน'+(C.regrow?' · เก็บซ้ำได้':'')+' · ขาย '+C.sell));
       const b=el('button','btn pri','−'+C.seed);b.disabled=S.coin<C.seed;b.onclick=()=>{S.coin-=C.seed;addTx('สั่งเมล็ด'+C.n,-C.seed);SND.play('buy');const o=S.orders.find(o=>o.k==k&&o.day==S.day);if(o)o.n++;else S.orders.push({k,n:1,day:S.day});save();toast('สั่งเมล็ด'+C.n+'แล้ว มาถึงพรุ่งนี้');phRender()};
@@ -2808,6 +2890,7 @@ function clockPaint(){const c=$('clkC');if(!c)return;const x=c.getContext('2d'),
   x.lineWidth=7;x.save();x.rotate(mi*Math.PI/30);x.beginPath();x.moveTo(0,20);x.lineTo(0,-124);x.stroke();x.restore();x.fillStyle='#8fd46a';x.beginPath();x.arc(0,0,12,0,7);x.fill();x.restore();
   $('phTime').textContent=hhmm(S.min);const t=document.querySelector('.clkT');if(t)t.textContent=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');const d=document.querySelector('.clkD');if(d)d.textContent='วันที่ '+S.day+(S.min>=1440?' · หลังเที่ยงคืน':'')}
 let clkAcc=0;
+let rxDrawAt=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;gt+=dt;titleTick(dt);wind=1+.6*Math.sin(gt*.3)+.4*Math.sin(gt*1.3);
   if(PH_OPEN&&PH_APP=='clock'&&!TITLE.on&&!CS.on&&!dOpen){S.min+=dt*30;clkAcc+=dt;if(S.min>=1800){newDay(1)}if(clkAcc>.1){clkAcc=0;clockPaint()}}
@@ -2822,7 +2905,7 @@ function loop(now){
     S.min+=dt/.35;
     if(S.min>=1800)newDay(1);
   }
-  dlgTick(dt);draw();drawCut(dt);miniTick(now);
+  dlgTick(dt);if(!PH_OPEN||!paused||now-rxDrawAt>=66){rxDrawAt=now;draw()}drawCut(dt);miniTick(now);
   if(now-hudT>120){hudT=now;hud()}
   requestAnimationFrame(loop);
 }
